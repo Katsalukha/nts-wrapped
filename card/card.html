@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Source of site/card.png, the picture shown when the link is shared. Serve the
+     repo's root with any static server, open /card/card.html at 1200x630 and take a
+     screenshot once <body> has the class "ready". The figures are those of
+     site/example.json. No faces here: the picture goes with everyone's link. -->
+<html lang="en"><meta charset="utf-8"><title>Link preview</title>
+<style>
+@font-face { font-family: Archivo; src: url(../site/fonts/archivo.woff2); font-weight: 100 900; font-stretch: 62% 125%; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; height: 630px; overflow: hidden; padding: 24px; background: #101114; display: grid; gap: 16px; grid-template: 1fr 206px / 590px 288px 1fr; font: 600 25px/1.25 Archivo; color: #101114; }
+div { position: relative; isolation: isolate; overflow: hidden; border-radius: 34px; padding: 28px 26px; min-width: 0; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.title { grid-row: 1 / 3; color: #fff; padding: 40px 42px; }
+h1 { font-weight: 800; font-stretch: 66%; font-size: 158px; line-height: .83; letter-spacing: -.02em; margin: 0 0 0 -6px; }
+.title p { font-size: 28px; margin-top: 24px; }
+.globe { grid-column: 2 / 4; }
+b { display: block; font-weight: 800; font-stretch: 70%; font-size: 60px; line-height: 1; letter-spacing: -.01em; margin-top: 12px; white-space: nowrap; }
+.big { font-size: 104px; line-height: .86; } .big small { font-size: 40px; margin-left: 6px; letter-spacing: 0; }
+</style>
+<body>
+<div class="title" data-look="cobalt" data-show="0" data-seed="1.3"><h1>Your<br>2026<br>on NTS</h1><p>Your year in the archive.<br>An unofficial fan project.</p></div>
+<div class="globe" data-look="orange" data-show="3" data-seed="12.2"></div>
+<div data-look="yellow" data-show="0" data-seed="3.5"><span>Example listener</span><b class="big">189<small>hours</small></b></div>
+<div data-look="mint" data-show="1" data-seed="5.6"><span>Top genre</span><b>Ambient</b></div>
+<script type="module">
+import { RAMPS, stillLiquid } from "../site/lib/backdrop.js";
+import { drawGlobe } from "../site/lib/poster.js";
+const example = await (await fetch("../site/example.json")).json();
+const world = await (await fetch("../site/globe.json")).json();
+const covers = JSON.parse(new URLSearchParams(location.search).get("covers") || "[]");
+for (const tile of document.querySelectorAll("div")) {
+  const { look, show, seed } = tile.dataset, w = tile.offsetWidth, h = tile.offsetHeight;
+  const canvas = Object.assign(document.createElement("canvas"), { width: w * 2, height: h * 2 });
+  const c = canvas.getContext("2d");
+  c.scale(2, 2);
+  c.fillStyle = RAMPS[look][0]; c.fillRect(0, 0, w, h);
+  const liquid = await stillLiquid(look, covers[show], w, h, Number(seed));
+  if (liquid) c.drawImage(liquid, 0, 0, w, h);
+  if (tile.className === "globe") drawGlobe(c, world, ["London", "New York", "Berlin", "Lisbon", "Milan", "Cairo", "Accra"], w / 2, h / 2 + 128, 246, 1.6);
+  tile.prepend(canvas);
+}
+await document.fonts.ready;
+document.body.classList.add("ready");
+</script>
